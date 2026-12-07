@@ -1,7 +1,7 @@
 // Shared answer styling for phone and big screen, so the colors/shapes match between the two.
-export const OPTION_COLORS = ['bg-rose-600', 'bg-blue-600', 'bg-amber-500', 'bg-emerald-600'];
-export const OPTION_HEX = ['#e11d48', '#2563eb', '#f59e0b', '#059669'];
-export const OPTION_ICONS = ['▲', '◆', '●', '■'];
+// Colors come from the active theme's CSS variables (app/globals.css); icons from the theme config.
+export const OPTION_COLORS = ['bg-opt-1', 'bg-opt-2', 'bg-opt-3', 'bg-opt-4'];
+export const OPTION_HEX = ['rgb(var(--opt-1))', 'rgb(var(--opt-2))', 'rgb(var(--opt-3))', 'rgb(var(--opt-4))'];
 
 export function ordinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];

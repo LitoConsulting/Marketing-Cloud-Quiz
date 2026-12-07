@@ -49,6 +49,7 @@ export const myQuiz: Quiz = {
   id: 'my-quiz',
   title: 'My Quiz',
   subtitle: 'Marketing Cloud User Group',
+  theme: 'classic', // optional: 'classic' (default) or 'christmas'
   questionDurationMs: 20_000,
   leaderboardAfterQuestion: 4, // 0-indexed, null = no mid-game leaderboard
   questions: [
@@ -62,8 +63,19 @@ The app refuses to start if a `correctAnswer` is not one of the options, so typo
 
 Available quizzes:
 
+- `christmas-2026`: Christmas Meetup Quiz, cross-community meetup December 2026 (Christmas theme)
 - `dreamforce-2026`: Dreamforce '26 Recap Quiz (default)
 - `spring-2026-meetup`: the original spring 2026 meetup set
+
+### Themes
+
+A quiz's `theme` sets the look, feel and copy on every screen, so picking a themed quiz in `/admin` is all it takes: no redeploy.
+
+- Theme config (copy, option icons, confetti, effects, winner sound): `lib/themes/`
+- Colors and fonts: CSS variables per `[data-theme]` in `app/globals.css`, exposed to Tailwind as `bg-primary`, `text-accent`, `bg-opt-1` and so on
+- Ambient effects (snow, fairy lights) and the hero mark: `components/theme/`
+
+To add a theme: add a file in `lib/themes/`, register it in `lib/themes/index.ts`, add its `[data-theme='...']` block in `app/globals.css`, and set `theme` on the quiz. Themes are imported by client components, so never put questions or answers in them.
 
 Event-wide settings (auto-reveal, grace period, hidden rank, honorable mentions) live in `lib/event-config.ts`.
 

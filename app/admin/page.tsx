@@ -156,6 +156,7 @@ function AdminPanel() {
                   }`}
                 >
                   <span className="font-semibold">{qz.title}</span>
+                  {qz.theme !== 'classic' && <span className="ml-1">{qz.theme === 'christmas' ? '🎄' : ''}</span>}
                   <span className="text-white/40"> · {qz.totalQuestions} questions · {qz.questionDurationMs / 1000}s</span>
                 </button>
               ))}

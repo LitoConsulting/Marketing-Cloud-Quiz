@@ -1,10 +1,11 @@
 import { PublicQuestion, Quiz, QuizInfo } from '../types';
 import { dreamforce2026 } from './dreamforce-2026';
 import { spring2026Meetup } from './spring-2026-meetup';
+import { christmas2026 } from './christmas-2026';
 
 // To add a quiz: create a file in this folder and add it here.
 // The host picks the active quiz in /admin before opening the lobby.
-export const QUIZZES: Quiz[] = [dreamforce2026, spring2026Meetup];
+export const QUIZZES: Quiz[] = [christmas2026, dreamforce2026, spring2026Meetup];
 
 export const DEFAULT_QUIZ_ID = dreamforce2026.id;
 
@@ -17,6 +18,7 @@ export function toQuizInfo(quiz: Quiz): QuizInfo {
     id: quiz.id,
     title: quiz.title,
     subtitle: quiz.subtitle,
+    theme: quiz.theme ?? 'classic',
     totalQuestions: quiz.questions.length,
     questionDurationMs: quiz.questionDurationMs,
     leaderboardAfterQuestion: quiz.leaderboardAfterQuestion,

@@ -50,4 +50,29 @@ export const sounds = {
   winner: () =>
     [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.14, i === 5 ? 0.9 : 0.3, 'triangle', 0.2)),
   join: () => tone(1175, 0, 0.12, 'sine', 0.08),
+  // Christmas theme: chorus of "Jingle Bells" (James Lord Pierpont, 1857, public domain) over sleigh bells
+  jingle: () => {
+    const q = 0.24;
+    const E = 659, G = 784, C = 523, D = 587;
+    const melody: [number, number][] = [
+      [E, q], [E, q], [E, 2 * q],
+      [E, q], [E, q], [E, 2 * q],
+      [E, q], [G, q], [C, 1.5 * q], [D, 0.5 * q], [E, 4 * q],
+    ];
+    let t = 0;
+    for (const [f, d] of melody) {
+      tone(f, t, Math.max(0.18, d * 0.9), 'triangle', 0.2);
+      t += d;
+    }
+    sleighBells(0, t);
+  },
+  sleighBells: () => sleighBells(0, 1.2),
 };
+
+function sleighBells(start: number, duration: number) {
+  for (let t = start; t < start + duration; t += 0.11) {
+    const f = 2600 + Math.random() * 900;
+    tone(f, t, 0.07, 'sine', 0.035);
+    tone(f * 1.5, t + 0.02, 0.05, 'sine', 0.02);
+  }
+}

@@ -1,16 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
 import { useCountdown, useGameState } from '@/hooks/useGameState';
-import { OPTION_COLORS, OPTION_HEX, OPTION_ICONS, formatPoints } from '@/components/options';
+import { OPTION_COLORS, OPTION_HEX, formatPoints } from '@/components/options';
 import { sounds, unlockAudio } from '@/lib/sound';
 import { GameStateResponse, ScoreEntry } from '@/lib/types';
 import { ConnectionNotice } from '@/components/ConnectionNotice';
+import { Hero, ThemeLayer } from '@/components/theme/ThemeLayer';
+import { getTheme, Theme } from '@/lib/themes';
 
-const CONFETTI_COLORS = ['#22d3ee', '#a855f7', '#ec4899', '#f59e0b', '#22c55e'];
+const themeOf = (state: GameStateResponse) => getTheme(state.quiz.theme);
 
 function useJoinUrl() {
   const [url, setUrl] = useState(process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/` : '');
@@ -38,15 +39,16 @@ function LobbyScreen({ state }: { state: GameStateResponse }) {
   const open = state.status === 'lobby';
   const shown = state.players.slice(-24);
   const hidden = state.playerCount - shown.length;
+  const theme = themeOf(state);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-10">
       <div className="text-center mb-12">
-        <Image src="/quiz-icon.png" alt="" width={96} height={96} className="mx-auto mb-4" />
+        <Hero theme={theme} size={96} className="mb-4" />
         {state.quiz.subtitle && (
-          <p className="text-cyan-400 text-lg uppercase tracking-[0.3em] font-semibold mb-3">{state.quiz.subtitle}</p>
+          <p className="text-accent text-lg uppercase tracking-[0.3em] font-semibold mb-3">{state.quiz.subtitle}</p>
         )}
-        <h1 className="text-white text-6xl font-black tracking-tight text-balance">{state.quiz.title}</h1>
+        <h1 className="font-display text-white text-7xl font-black tracking-tight text-balance">{state.quiz.title}</h1>
       </div>
 
       <div className="flex gap-16 items-start">
@@ -54,18 +56,19 @@ function LobbyScreen({ state }: { state: GameStateResponse }) {
           <div className={`bg-white p-4 rounded-2xl inline-block mb-3 transition-opacity ${open ? '' : 'opacity-30'}`}>
             {joinUrl && <QRCodeSVG value={joinUrl} size={220} />}
           </div>
-          <p className="text-white text-xl font-bold">{open ? 'Scan to join!' : 'Opening soon...'}</p>
+          <p className="text-white text-xl font-bold">{open ? theme.copy.scanToJoin : 'Opening soon...'}</p>
           <p className="text-white/40 text-sm mt-1">{joinUrl.replace(/^https?:\/\//, '')}</p>
         </div>
 
         <div className="w-[520px]">
-          <div className="text-cyan-400 text-sm uppercase tracking-widest mb-4 font-semibold">
+          <div className="text-accent text-sm uppercase tracking-widest mb-4 font-semibold">
             {state.playerCount} player{state.playerCount !== 1 ? 's' : ''} joined
           </div>
           <div className="flex flex-wrap gap-2">
             {shown.map((p) => (
               <div key={p.id} className="glass text-white px-4 py-2 rounded-xl text-lg font-medium"
                 style={{ animation: 'popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                {theme.copy.playerBadge && <span className="mr-2">{theme.copy.playerBadge}</span>}
                 {p.name}
               </div>
             ))}
@@ -83,7 +86,8 @@ function QuestionScreen({ state, timeLeft }: { state: GameStateResponse; timeLef
   const question = state.question!;
   const durationS = state.quiz.questionDurationMs / 1000;
   const progress = Math.min(1, timeLeft / durationS);
-  const timerColor = progress > 0.5 ? '#22d3ee' : progress > 0.25 ? '#f59e0b' : '#ef4444';
+  const timerColor = progress > 0.5 ? 'rgb(var(--accent))' : progress > 0.25 ? 'rgb(var(--warn))' : 'rgb(var(--danger))';
+  const theme = themeOf(state);
   const circumference = 2 * Math.PI * 34;
   const allIn = state.playerCount > 0 && state.answeredCount >= state.playerCount;
   const closed = timeLeft <= 0 || allIn;
@@ -126,7 +130,7 @@ function QuestionScreen({ state, timeLeft }: { state: GameStateResponse; timeLef
         <div className={`grid grid-cols-2 gap-4 transition-opacity ${closed ? 'opacity-40' : ''}`}>
           {question.options.map((option, i) => (
             <div key={option} className={`${OPTION_COLORS[i] ?? 'bg-white/10'} rounded-2xl px-6 py-6 flex items-center gap-4`}>
-              <span className="text-white/70 text-xl font-bold w-6">{OPTION_ICONS[i]}</span>
+              <span className="text-white/80 text-2xl font-bold w-8 text-center">{theme.optionIcons[i]}</span>
               <span className="text-white text-2xl font-semibold">{option}</span>
             </div>
           ))}
@@ -135,8 +139,8 @@ function QuestionScreen({ state, timeLeft }: { state: GameStateResponse; timeLef
         {closed && (
           <div className="absolute inset-x-0 bottom-0 flex justify-center pointer-events-none">
             <div className="glass rounded-full px-10 py-4 text-3xl font-black text-white"
-              style={{ animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)', background: 'rgba(8,13,26,0.85)' }}>
-              {allIn ? "Everyone's in! 🙌" : "Time's up! ⏰"}
+              style={{ animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)', background: 'rgb(var(--bg) / 0.85)' }}>
+              {allIn ? theme.copy.allIn : theme.copy.timeUp}
             </div>
           </div>
         )}
@@ -160,6 +164,7 @@ function RevealScreen({ state }: { state: GameStateResponse }) {
   const reveal = state.reveal!;
   const total = Math.max(1, reveal.answeredCount);
   const correctCount = reveal.distribution[question.options.indexOf(reveal.correctAnswer)] ?? 0;
+  const theme = themeOf(state);
   const [grown, setGrown] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setGrown(true), 100);
@@ -177,13 +182,13 @@ function RevealScreen({ state }: { state: GameStateResponse }) {
           const isCorrect = option === reveal.correctAnswer;
           return (
             <div key={option}
-              className={`relative rounded-2xl overflow-hidden flex items-center gap-4 px-6 py-5 transition-opacity duration-500 ${isCorrect ? 'ring-4 ring-emerald-400' : 'opacity-50'}`}
+              className={`relative rounded-2xl overflow-hidden flex items-center gap-4 px-6 py-5 transition-opacity duration-500 ${isCorrect ? 'ring-4 ring-good' : 'opacity-50'}`}
               style={{ background: 'rgba(255,255,255,0.05)' }}>
               <div className="absolute inset-y-0 left-0 transition-all duration-1000 ease-out"
                 style={{ width: grown ? `${pct}%` : '0%', background: OPTION_HEX[i], opacity: 0.85 }} />
-              <span className="relative text-white/80 text-xl font-bold w-6">{OPTION_ICONS[i]}</span>
+              <span className="relative text-white/80 text-2xl font-bold w-8 text-center">{theme.optionIcons[i]}</span>
               <span className="relative text-white text-2xl font-semibold flex-1">{option}</span>
-              {isCorrect && <span className="relative text-3xl">✅</span>}
+              {isCorrect && <span className="relative text-3xl">{theme.copy.revealMark}</span>}
               <span className="relative text-white text-2xl font-black tabular-nums w-28 text-right">
                 {count} <span className="text-white/60 text-lg font-bold">({pct}%)</span>
               </span>
@@ -199,7 +204,7 @@ function RevealScreen({ state }: { state: GameStateResponse }) {
 
       {reveal.funFact && (
         <div className="glass rounded-2xl p-8 text-center">
-          <div className="text-cyan-400 text-sm uppercase tracking-widest mb-3 font-semibold">Did you know?</div>
+          <div className="text-accent text-sm uppercase tracking-widest mb-3 font-semibold">{theme.copy.funFactLabel}</div>
           <p className="text-white/85 text-2xl leading-relaxed text-balance">{reveal.funFact}</p>
         </div>
       )}
@@ -217,7 +222,7 @@ function Movement({ entry }: { entry: ScoreEntry }) {
   }
   const up = entry.previousRank > entry.rank;
   return (
-    <span className={`text-lg font-bold w-14 text-center ${up ? 'text-emerald-400' : 'text-rose-400'}`}>
+    <span className={`text-lg font-bold w-14 text-center ${up ? 'text-good' : 'text-bad'}`}>
       {up ? '▲' : '▼'} {Math.abs(entry.previousRank - entry.rank)}
     </span>
   );
@@ -226,21 +231,22 @@ function Movement({ entry }: { entry: ScoreEntry }) {
 function LeaderboardScreen({ state }: { state: GameStateResponse }) {
   const top = state.leaderboard ?? [];
   const left = state.quiz.totalQuestions - state.currentQuestionIndex - 1;
+  const { copy } = themeOf(state);
 
   if (state.isFinalLeaderboard) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-10 text-center">
-        <div className="text-8xl mb-8">🎯</div>
-        <h2 className="text-white text-6xl font-black mb-4">That&apos;s a wrap!</h2>
-        <p className="text-white/40 text-2xl">Get ready for the podium reveal...</p>
+        <div className="text-8xl mb-8">{copy.finalEmoji}</div>
+        <h2 className="font-display text-white text-7xl font-black mb-4">{copy.finalTitle}</h2>
+        <p className="text-white/40 text-2xl">{copy.finalSubtitle}</p>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-10">
-      <div className="text-5xl mb-4">🏆</div>
-      <h2 className="text-white text-5xl font-black mb-2">Halfway Leaderboard</h2>
+      <div className="text-5xl mb-4">{copy.halfwayEmoji}</div>
+      <h2 className="font-display text-white text-6xl font-black mb-2">{copy.halfwayTitle}</h2>
       <p className="text-white/40 text-xl mb-10">{left} question{left !== 1 ? 's' : ''} to go!</p>
       <div className="w-full max-w-2xl space-y-3">
         {top.map((entry, i) => (
@@ -251,7 +257,7 @@ function LeaderboardScreen({ state }: { state: GameStateResponse }) {
             <span className="text-2xl font-black w-8 text-white/50">{entry.rank}</span>
             <span className="text-white text-2xl font-semibold flex-1 truncate">{entry.name}</span>
             <Movement entry={entry} />
-            <span className="text-cyan-400 text-2xl font-bold tabular-nums">{formatPoints(entry.totalScore)}</span>
+            <span className="text-accent text-2xl font-bold tabular-nums">{formatPoints(entry.totalScore)}</span>
           </div>
         ))}
         {top.length === 0 && <p className="text-white/30 text-center text-lg">No players yet!</p>}
@@ -262,11 +268,19 @@ function LeaderboardScreen({ state }: { state: GameStateResponse }) {
 
 // ─── Winner reveal ─────────────────────────────────────────────────────────────
 
-function fireConfetti(durationMs: number) {
+function confettiStyle(theme: Theme): confetti.Options {
+  const emoji = (theme.confetti.emoji ?? []).map((text) => confetti.shapeFromText({ text, scalar: 2 }));
+  return emoji.length
+    ? { colors: theme.confetti.colors, shapes: [...emoji, 'square', 'circle'], scalar: 1.6 }
+    : { colors: theme.confetti.colors };
+}
+
+function fireConfetti(durationMs: number, theme: Theme) {
   const end = Date.now() + durationMs;
+  const style = confettiStyle(theme);
   const frame = () => {
-    confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: CONFETTI_COLORS });
-    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: CONFETTI_COLORS });
+    confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, ...style });
+    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, ...style });
     if (Date.now() < end) requestAnimationFrame(frame);
   };
   frame();
@@ -278,19 +292,21 @@ function WinnerRevealScreen({ state }: { state: GameStateResponse }) {
   const phase = state.winnerRevealPhase;
   const entries = state.leaderboard ?? [];
   const byRank = (r: number) => entries.find((e) => e.rank === r);
+  const theme = themeOf(state);
+  const { copy } = theme;
 
   useEffect(() => {
-    if (phase === 'rank1') fireConfetti(5000);
-  }, [phase]);
+    if (phase === 'rank1') fireConfetti(5000, theme);
+  }, [phase, theme]);
 
   if (phase === 'start') {
     const others = entries.filter((e) => e.rank > 3);
     return (
       <div key="start" className="min-h-screen flex flex-col items-center justify-center p-10" style={slideIn}>
-        <h2 className="text-white text-5xl font-black mb-2 text-center">Amazing effort, everyone!</h2>
+        <h2 className="font-display text-white text-6xl font-black mb-2 text-center">{copy.honorableTitle}</h2>
         {others.length > 0 ? (
           <>
-            <p className="text-white/40 text-xl mb-10">A big shoutout to our top players:</p>
+            <p className="text-white/40 text-xl mb-10">{copy.honorableSubtitle}</p>
             <div className="w-full max-w-2xl space-y-3">
               {others.map((s, i) => (
                 <div key={s.playerId} className="glass rounded-2xl px-6 py-3 flex items-center gap-4"
@@ -306,7 +322,7 @@ function WinnerRevealScreen({ state }: { state: GameStateResponse }) {
           <p className="text-white/40 text-xl mt-4">Let&apos;s see who made the podium...</p>
         )}
         {others.length > 0 && (
-          <p className="text-cyan-400 text-2xl mt-10 font-semibold animate-pulse">Now for the podium...</p>
+          <p className="text-accent text-2xl mt-10 font-semibold animate-pulse">{copy.podiumNext}</p>
         )}
       </div>
     );
@@ -319,13 +335,13 @@ function WinnerRevealScreen({ state }: { state: GameStateResponse }) {
   if (rank === 1) {
     return (
       <div key="rank1" className="min-h-screen flex flex-col items-center justify-center" style={slideIn}>
-        <div className="text-9xl mb-4">👑</div>
-        <p className="text-amber-400 text-3xl font-black uppercase tracking-widest mb-6">Winner!</p>
+        <div className="text-9xl mb-4 animate-sway">{copy.winnerEmoji}</div>
+        <p className="text-gold text-3xl font-black uppercase tracking-widest mb-6">{copy.winnerLabel}</p>
         <h2 className="text-white font-black mb-4 text-center px-8" style={{ fontSize: 'clamp(3rem, 10vw, 8rem)', lineHeight: 1.05 }}>
           {entry.name}
         </h2>
-        <p className="text-cyan-400 text-4xl font-bold">{formatPoints(entry.totalScore)} points</p>
-        <p className="text-white/50 text-2xl mt-6">{entry.correctCount} of {state.quiz.totalQuestions} correct · Congratulations! 🎉</p>
+        <p className="text-accent text-4xl font-bold">{formatPoints(entry.totalScore)} points</p>
+        <p className="text-white/50 text-2xl mt-6">{entry.correctCount} of {state.quiz.totalQuestions} correct · {copy.congrats}</p>
       </div>
     );
   }
@@ -346,14 +362,15 @@ function FinalPodiumScreen({ state }: { state: GameStateResponse }) {
   const entries = state.leaderboard ?? [];
   const podium = [2, 1, 3].map((r) => entries.find((e) => e.rank === r));
   const heights: Record<number, string> = { 1: 'h-72', 2: 'h-52', 3: 'h-40' };
+  const theme = themeOf(state);
 
   useEffect(() => {
-    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, colors: CONFETTI_COLORS });
-  }, []);
+    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, ...confettiStyle(theme) });
+  }, [theme]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-10">
-      <h2 className="text-white text-5xl font-black mb-2">Final Podium</h2>
+      <h2 className="font-display text-white text-6xl font-black mb-2">{theme.copy.podiumTitle}</h2>
       <p className="text-white/40 text-xl mb-14">{state.quiz.title}</p>
       <div className="flex items-end gap-6">
         {podium.map((entry, i) =>
@@ -361,7 +378,7 @@ function FinalPodiumScreen({ state }: { state: GameStateResponse }) {
             <div key={entry.playerId} className="flex flex-col items-center w-64" style={{ ...slideIn, animationDelay: `${i * 150}ms` }}>
               <div className="text-6xl mb-3">{RANK_MEDALS[entry.rank - 1]}</div>
               <div className="text-white text-3xl font-black text-center mb-1 truncate w-full">{entry.name}</div>
-              <div className="text-cyan-400 text-xl font-bold mb-4">{formatPoints(entry.totalScore)} pts</div>
+              <div className="text-accent text-xl font-bold mb-4">{formatPoints(entry.totalScore)} pts</div>
               <div className={`glass w-full rounded-t-2xl ${heights[entry.rank]} flex items-start justify-center pt-4`}
                 style={entry.rank === 1 ? { borderColor: 'rgba(251,191,36,0.5)', background: 'rgba(251,191,36,0.08)' } : undefined}>
                 <span className="text-white/30 text-5xl font-black">{entry.rank}</span>
@@ -370,7 +387,7 @@ function FinalPodiumScreen({ state }: { state: GameStateResponse }) {
           ) : null
         )}
       </div>
-      <p className="text-white/50 text-2xl mt-12">Thanks for playing! 💙</p>
+      <p className="font-display text-white/70 text-3xl mt-12">{theme.copy.thanks}</p>
     </div>
   );
 }
@@ -389,14 +406,16 @@ function useSoundEffects(state: GameStateResponse | null, timeLeft: number, enab
     const first = lastKey.current === '';
     lastKey.current = key;
     if (!enabled || first) return;
+    const jingly = getTheme(state.quiz.theme).winnerSound === 'jingle';
+    const winnerSound = jingly ? sounds.jingle : sounds.winner;
     if (state.status === 'question') sounds.whoosh();
     else if (state.status === 'revealing') sounds.reveal();
     else if (state.status === 'leaderboard') sounds.podium();
     else if (state.status === 'winner-reveal') {
-      if (state.winnerRevealPhase === 'rank1') sounds.winner();
+      if (state.winnerRevealPhase === 'rank1') winnerSound();
       else sounds.podium();
     }
-    else if (state.status === 'finished') sounds.winner();
+    else if (state.status === 'finished') winnerSound();
   }, [key, state, enabled]);
 
   // Countdown ticks for the last 5 seconds, then a buzzer (or "everyone's in")
@@ -416,10 +435,14 @@ function useSoundEffects(state: GameStateResponse | null, timeLeft: number, enab
 
   // Little blip when someone joins the lobby
   const count = state?.playerCount ?? 0;
+  const jingly = getTheme(state?.quiz.theme).winnerSound === 'jingle';
   useEffect(() => {
-    if (enabled && state?.status === 'lobby' && count > lastCount.current) sounds.join();
+    if (enabled && state?.status === 'lobby' && count > lastCount.current) {
+      if (jingly) sounds.sleighBells();
+      else sounds.join();
+    }
     lastCount.current = count;
-  }, [count, state?.status, enabled]);
+  }, [count, state?.status, enabled, jingly]);
 }
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
@@ -454,6 +477,7 @@ export default function PresentPage() {
 
   return (
     <>
+      <ThemeLayer theme={getTheme(state?.quiz.theme)} title={state?.quiz.title} lights="lg" />
       <SoundToggle enabled={soundOn} onToggle={toggleSound} />
       {view}
     </>

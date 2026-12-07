@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useGameState, PLAYER_ID_KEY } from '@/hooks/useGameState';
 import { ConnectionNotice } from '@/components/ConnectionNotice';
+import { Hero, ThemeLayer } from '@/components/theme/ThemeLayer';
+import { getTheme } from '@/lib/themes';
 
 export default function JoinPage() {
   const [name, setName] = useState('');
@@ -50,18 +51,20 @@ export default function JoinPage() {
   if (!state) return <ConnectionNotice problem={connectionProblem} />;
 
   const status = state?.status;
+  const theme = getTheme(state.quiz.theme);
   const inProgress = status && status !== 'lobby' && status !== 'idle';
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4">
+      <ThemeLayer theme={theme} title={state.quiz.title} lights="sm" />
       <div className="mb-8 text-center">
         <div className="mb-3">
-          <Image src="/quiz-icon.png" alt="" width={64} height={64} className="mx-auto" />
+          <Hero theme={theme} size={64} />
         </div>
         {state?.quiz.subtitle && (
-          <p className="text-cyan-400 text-xs uppercase tracking-[0.2em] font-semibold mb-2">{state.quiz.subtitle}</p>
+          <p className="text-accent text-xs uppercase tracking-[0.2em] font-semibold mb-2">{state.quiz.subtitle}</p>
         )}
-        <h1 className="text-white text-3xl font-extrabold tracking-tight text-balance">
+        <h1 className="font-display text-white text-4xl font-extrabold tracking-tight text-balance">
           {state?.quiz.title ?? 'Quiz'}
         </h1>
       </div>
@@ -75,7 +78,7 @@ export default function JoinPage() {
 
       {state && !state.canJoin && inProgress && (
         <div className="glass rounded-2xl p-8 w-full max-w-sm text-center">
-          <p className="text-amber-400 font-semibold">We&apos;re at the grand finale</p>
+          <p className="text-gold font-semibold">We&apos;re at the grand finale</p>
           <p className="text-white/40 text-sm mt-1">Joining is closed, but enjoy the podium reveal!</p>
         </div>
       )}
@@ -83,7 +86,7 @@ export default function JoinPage() {
       {state?.canJoin && !state.me && (
         <div className="glass rounded-2xl p-8 w-full max-w-sm">
           <h2 className="text-white text-xl font-bold mb-1">
-            {inProgress ? 'Jump right in!' : 'Join the quiz'}
+            {inProgress ? 'Jump right in!' : theme.copy.joinHeading}
           </h2>
           <p className="text-white/40 text-sm mb-6">
             {inProgress
@@ -97,7 +100,7 @@ export default function JoinPage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
               maxLength={20}
-              className="w-full text-white text-lg rounded-xl px-4 py-4 focus:outline-none focus:border-cyan-500 placeholder-white/20"
+              className="w-full text-white text-lg rounded-xl px-4 py-4 focus:outline-none focus:border-accent placeholder-white/20"
               style={{ background: 'var(--input)', border: '1px solid var(--card-border)' }}
               autoFocus
               autoComplete="off"
@@ -107,9 +110,9 @@ export default function JoinPage() {
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="w-full bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-white font-bold text-lg rounded-xl py-4 transition-colors"
+              className="w-full bg-primary hover:bg-primary-hover disabled:opacity-40 text-white font-bold text-lg rounded-xl py-4 transition-colors"
             >
-              {loading ? 'Joining...' : "Let's go!"}
+              {loading ? 'Joining...' : theme.copy.joinCta}
             </button>
           </form>
           <p className="text-white/20 text-xs text-center mt-4">

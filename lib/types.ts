@@ -1,3 +1,5 @@
+import type { ThemeId } from './themes';
+
 // ─── Game State ────────────────────────────────────────────────────────────────
 
 export type GameStatus =
@@ -80,6 +82,7 @@ export interface Quiz {
   id: string;
   title: string; // shown on big screen and join page
   subtitle?: string;
+  theme?: ThemeId; // look and feel, defaults to classic
   questionDurationMs: number;
   leaderboardAfterQuestion: number | null; // 0-indexed; null = no mid-game leaderboard
   questions: Question[];
@@ -89,6 +92,7 @@ export interface QuizInfo {
   id: string;
   title: string;
   subtitle?: string;
+  theme: ThemeId;
   totalQuestions: number;
   questionDurationMs: number;
   leaderboardAfterQuestion: number | null;
