@@ -22,7 +22,11 @@ export async function unlockAudio(): Promise<boolean> {
   return c.state === 'running';
 }
 
-function tone(freq: number, start: number, duration: number, type: OscillatorType = 'sine', volume = 0.18) {
+// Rooms with projector speakers are noisy; the per-sound volumes below are relative
+const MASTER_VOLUME = 2;
+
+function tone(freq: number, start: number, duration: number, type: OscillatorType = 'sine', relVolume = 0.18) {
+  const volume = Math.min(0.5, relVolume * MASTER_VOLUME);
   const c = audio();
   if (!c || c.state !== 'running') return;
   const t0 = c.currentTime + start;
@@ -72,7 +76,7 @@ export const sounds = {
 function sleighBells(start: number, duration: number) {
   for (let t = start; t < start + duration; t += 0.11) {
     const f = 2600 + Math.random() * 900;
-    tone(f, t, 0.07, 'sine', 0.035);
-    tone(f * 1.5, t + 0.02, 0.05, 'sine', 0.02);
+    tone(f, t, 0.07, 'sine', 0.06);
+    tone(f * 1.5, t + 0.02, 0.05, 'sine', 0.035);
   }
 }

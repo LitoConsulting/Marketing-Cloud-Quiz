@@ -455,7 +455,10 @@ export default function PresentPage() {
 
   async function toggleSound() {
     if (soundOn) return setSoundOn(false);
-    setSoundOn(await unlockAudio());
+    const ok = await unlockAudio();
+    setSoundOn(ok);
+    // Play a confirmation right away, so the host hears whether sound reaches the speakers
+    if (ok) sounds.reveal();
   }
 
   let view: React.ReactNode = null;
