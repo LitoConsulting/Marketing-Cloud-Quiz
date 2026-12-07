@@ -349,10 +349,10 @@ function WinnerRevealScreen({ state }: { state: GameStateResponse }) {
   return (
     <div key={phase} className="min-h-screen flex flex-col items-center justify-center" style={slideIn}>
       <div className="text-9xl mb-6">{RANK_MEDALS[rank - 1]}</div>
-      <p className={`text-2xl font-bold uppercase tracking-widest mb-6 ${rank === 3 ? 'text-amber-700' : 'text-white/60'}`}>
+      <p className={`text-2xl font-bold uppercase tracking-widest mb-6 ${rank === 3 ? 'text-bronze/80' : 'text-white/60'}`}>
         {rank === 3 ? '3rd' : '2nd'} Place
       </p>
-      <h2 className={`text-8xl font-black mb-4 text-center px-8 ${rank === 3 ? 'text-amber-600' : 'text-white/85'}`}>{entry.name}</h2>
+      <h2 className={`text-8xl font-black mb-4 text-center px-8 ${rank === 3 ? 'text-bronze' : 'text-white/85'}`}>{entry.name}</h2>
       <p className="text-white/40 text-3xl font-bold">{formatPoints(entry.totalScore)} points</p>
     </div>
   );
@@ -380,7 +380,7 @@ function FinalPodiumScreen({ state }: { state: GameStateResponse }) {
               <div className="text-white text-3xl font-black text-center mb-1 truncate w-full">{entry.name}</div>
               <div className="text-score text-xl font-bold mb-4">{formatPoints(entry.totalScore)} pts</div>
               <div className={`glass w-full rounded-t-2xl ${heights[entry.rank]} flex items-start justify-center pt-4`}
-                style={entry.rank === 1 ? { borderColor: 'rgba(251,191,36,0.5)', background: 'rgba(251,191,36,0.08)' } : undefined}>
+                style={entry.rank === 1 ? { borderColor: 'rgb(var(--gold) / 0.5)', background: 'rgb(var(--gold) / 0.08)' } : undefined}>
                 <span className="text-white/30 text-5xl font-black">{entry.rank}</span>
               </div>
             </div>

@@ -20,6 +20,7 @@
   --warn: 245 158 11;
   --danger: 239 68 68;
   --gold: 251 191 36;
+  --bronze: 217 119 6; /* 3rd place */
   --opt-1: 225 29 72;
   --opt-2: 37 99 235;
   --opt-3: 245 158 11;
@@ -38,18 +39,19 @@
     radial-gradient(circle at 15% 40%, rgba(245, 197, 66, 0.06), transparent 35%),
     radial-gradient(circle at 85% 55%, rgba(245, 197, 66, 0.05), transparent 35%);
   --accent: 255 92 100; /* bright Christmas red, readable on the dark green */
-  --score: 245 197 66; /* gold */
+  --score: 125 222 160; /* light pine green */
   --timer: 52 211 120; /* green, then gold (warn), then red (danger) */
   --primary: 200 32 50; /* Christmas red */
   --primary-hover: 222 52 70;
   --good: 134 239 172;
   --bad: 252 165 165;
-  --warn: 245 197 66;
+  --warn: 255 214 102;
   --danger: 239 68 68;
-  --gold: 245 197 66;
+  --gold: 255 214 102; /* star gold, lighter and yellower so it never reads orange */
+  --bronze: 125 222 160; /* 3rd place: green instead of orange bronze */
   --opt-1: 196 30 48; /* red */
   --opt-2: 22 124 64; /* green */
-  --opt-3: 190 135 16; /* gold */
+  --opt-3: 206 160 20; /* gold */
   --opt-4: 37 99 165; /* ice blue */
   --card: rgba(255, 255, 255, 0.05);
   --card-border: rgba(245, 197, 66, 0.18);
@@ -81,6 +83,17 @@ body {
   .font-display {
     font-family: var(--font-display), var(--font-rethink), system-ui, sans-serif;
   }
+}
+
+/* Candy-cane stripe under the phone's top bar */
+[data-theme='christmas'] .themed-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: repeating-linear-gradient(-45deg, rgb(200 32 50) 0 8px, #f8f8f8 8px 16px);
 }
 
 /* The Christmas display font is light, so give it weight and a warm glow */

@@ -19,7 +19,7 @@ function Screen({ children }: { children: React.ReactNode }) {
 
 function TopBar({ me }: { me: MyStatus }) {
   return (
-    <div className="fixed top-0 inset-x-0 z-10 flex items-center justify-between px-4 py-3 text-sm backdrop-blur-md"
+    <div className="themed-bar fixed top-0 inset-x-0 z-10 flex items-center justify-between px-4 py-3 text-sm backdrop-blur-md"
       style={{ background: 'rgb(var(--bg) / 0.7)' }}>
       <span className="text-white/60 font-semibold truncate max-w-[55%]">{me.name}</span>
       <span className="text-score font-bold">{formatPoints(me.totalScore)} pts</span>
@@ -44,7 +44,7 @@ function WaitingRoom({ me, playerCount, copy }: { me: MyStatus; playerCount: num
   return (
     <Screen>
       <div className="text-5xl mb-4 animate-pulse">{copy.waitingEmoji}</div>
-      <h2 className="text-white text-2xl font-bold mb-2">{copy.youreIn(me.name)}</h2>
+      <h2 className="font-display text-white text-3xl font-bold mb-2 text-balance">{copy.youreIn(me.name)}</h2>
       <p className="text-white/40 mb-8">{copy.waitingForHost}</p>
       <div className="glass rounded-2xl px-8 py-4">
         <div className="text-accent text-4xl font-black">{playerCount}</div>

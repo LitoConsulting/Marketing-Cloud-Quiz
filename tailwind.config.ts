@@ -22,6 +22,7 @@ const config: Config = {
         warn: token('warn'),
         danger: token('danger'),
         gold: token('gold'),
+        bronze: token('bronze'),
         'opt-1': token('opt-1'),
         'opt-2': token('opt-2'),
         'opt-3': token('opt-3'),
