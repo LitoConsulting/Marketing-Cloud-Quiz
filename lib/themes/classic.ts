@@ -6,7 +6,7 @@ export const classic: Theme = {
   optionIcons: ['▲', '◆', '●', '■'],
   effects: { snow: false, fairyLights: false },
   confetti: { colors: ['#22d3ee', '#a855f7', '#ec4899', '#f59e0b', '#22c55e'] },
-  winnerSound: 'fanfare',
+  sound: { synth: 'classic' },
   copy: {
     joinHeading: 'Join the quiz',
     joinCta: "Let's go!",

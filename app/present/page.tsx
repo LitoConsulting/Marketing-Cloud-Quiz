@@ -5,7 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
 import { useCountdown, useGameState } from '@/hooks/useGameState';
 import { OPTION_COLORS, OPTION_HEX, formatPoints } from '@/components/options';
-import { sounds, unlockAudio } from '@/lib/sound';
+import { playSound, preloadSounds, startMusic, stopMusic, unlockAudio } from '@/lib/sound';
 import { GameStateResponse, ScoreEntry } from '@/lib/types';
 import { ConnectionNotice } from '@/components/ConnectionNotice';
 import { Hero, ThemeLayer } from '@/components/theme/ThemeLayer';
@@ -86,7 +86,7 @@ function QuestionScreen({ state, timeLeft }: { state: GameStateResponse; timeLef
   const question = state.question!;
   const durationS = state.quiz.questionDurationMs / 1000;
   const progress = Math.min(1, timeLeft / durationS);
-  const timerColor = progress > 0.5 ? 'rgb(var(--accent))' : progress > 0.25 ? 'rgb(var(--warn))' : 'rgb(var(--danger))';
+  const timerColor = progress > 0.5 ? 'rgb(var(--timer))' : progress > 0.25 ? 'rgb(var(--warn))' : 'rgb(var(--danger))';
   const theme = themeOf(state);
   const circumference = 2 * Math.PI * 34;
   const allIn = state.playerCount > 0 && state.answeredCount >= state.playerCount;
@@ -257,7 +257,7 @@ function LeaderboardScreen({ state }: { state: GameStateResponse }) {
             <span className="text-2xl font-black w-8 text-white/50">{entry.rank}</span>
             <span className="text-white text-2xl font-semibold flex-1 truncate">{entry.name}</span>
             <Movement entry={entry} />
-            <span className="text-accent text-2xl font-bold tabular-nums">{formatPoints(entry.totalScore)}</span>
+            <span className="text-score text-2xl font-bold tabular-nums">{formatPoints(entry.totalScore)}</span>
           </div>
         ))}
         {top.length === 0 && <p className="text-white/30 text-center text-lg">No players yet!</p>}
@@ -340,7 +340,7 @@ function WinnerRevealScreen({ state }: { state: GameStateResponse }) {
         <h2 className="text-white font-black mb-4 text-center px-8" style={{ fontSize: 'clamp(3rem, 10vw, 8rem)', lineHeight: 1.05 }}>
           {entry.name}
         </h2>
-        <p className="text-accent text-4xl font-bold">{formatPoints(entry.totalScore)} points</p>
+        <p className="text-score text-4xl font-bold">{formatPoints(entry.totalScore)} points</p>
         <p className="text-white/50 text-2xl mt-6">{entry.correctCount} of {state.quiz.totalQuestions} correct · {copy.congrats}</p>
       </div>
     );
@@ -378,7 +378,7 @@ function FinalPodiumScreen({ state }: { state: GameStateResponse }) {
             <div key={entry.playerId} className="flex flex-col items-center w-64" style={{ ...slideIn, animationDelay: `${i * 150}ms` }}>
               <div className="text-6xl mb-3">{RANK_MEDALS[entry.rank - 1]}</div>
               <div className="text-white text-3xl font-black text-center mb-1 truncate w-full">{entry.name}</div>
-              <div className="text-accent text-xl font-bold mb-4">{formatPoints(entry.totalScore)} pts</div>
+              <div className="text-score text-xl font-bold mb-4">{formatPoints(entry.totalScore)} pts</div>
               <div className={`glass w-full rounded-t-2xl ${heights[entry.rank]} flex items-start justify-center pt-4`}
                 style={entry.rank === 1 ? { borderColor: 'rgba(251,191,36,0.5)', background: 'rgba(251,191,36,0.08)' } : undefined}>
                 <span className="text-white/30 text-5xl font-black">{entry.rank}</span>
@@ -399,6 +399,12 @@ function useSoundEffects(state: GameStateResponse | null, timeLeft: number, enab
   const lastTick = useRef<number | null>(null);
   const lastCount = useRef(0);
   const closedFor = useRef('');
+  const set = getTheme(state?.quiz.theme).sound;
+
+  // Load the theme's sound files once sound is on (and again if the host switches quiz)
+  useEffect(() => {
+    if (enabled) preloadSounds(set);
+  }, [enabled, set]);
 
   const key = state ? `${state.gameId}:${state.status}:${state.currentQuestionIndex}:${state.winnerRevealPhase}` : '';
   useEffect(() => {
@@ -406,19 +412,17 @@ function useSoundEffects(state: GameStateResponse | null, timeLeft: number, enab
     const first = lastKey.current === '';
     lastKey.current = key;
     if (!enabled || first) return;
-    const jingly = getTheme(state.quiz.theme).winnerSound === 'jingle';
-    const winnerSound = jingly ? sounds.jingle : sounds.winner;
-    if (state.status === 'question') sounds.whoosh();
-    else if (state.status === 'revealing') sounds.reveal();
-    else if (state.status === 'leaderboard') sounds.podium();
+    if (state.status === 'question') playSound(set, 'questionStart');
+    else if (state.status === 'revealing') playSound(set, 'reveal');
+    else if (state.status === 'leaderboard') playSound(set, state.isFinalLeaderboard ? 'podium' : 'halfway');
     else if (state.status === 'winner-reveal') {
-      if (state.winnerRevealPhase === 'rank1') winnerSound();
-      else sounds.podium();
+      if (state.winnerRevealPhase === 'rank1') playSound(set, 'winner');
+      else if (state.winnerRevealPhase !== 'start') playSound(set, 'podium');
     }
-    else if (state.status === 'finished') winnerSound();
-  }, [key, state, enabled]);
+    else if (state.status === 'finished') playSound(set, 'finale');
+  }, [key, state, enabled, set]);
 
-  // Countdown ticks for the last 5 seconds, then a buzzer (or "everyone's in")
+  // Countdown ticks for the last 5 seconds, then time's up (or "everyone's in")
   const secs = Math.ceil(timeLeft);
   const questionKey = state?.status === 'question' ? `${state.gameId}:${state.currentQuestionIndex}` : '';
   const allIn = state?.status === 'question' && state.playerCount > 0 && state.answeredCount >= state.playerCount;
@@ -426,23 +430,29 @@ function useSoundEffects(state: GameStateResponse | null, timeLeft: number, enab
     if (!enabled || !questionKey) return;
     if ((secs === 0 || allIn) && closedFor.current !== questionKey) {
       closedFor.current = questionKey;
-      sounds.timeUp();
+      playSound(set, 'timeUp');
     } else if (secs > 0 && secs <= 5 && !allIn && lastTick.current !== secs) {
-      sounds.tick();
+      playSound(set, 'tick');
     }
     lastTick.current = secs;
-  }, [secs, questionKey, allIn, enabled]);
+  }, [secs, questionKey, allIn, enabled, set]);
 
-  // Little blip when someone joins the lobby
+  // A little jingle when someone joins the lobby
   const count = state?.playerCount ?? 0;
-  const jingly = getTheme(state?.quiz.theme).winnerSound === 'jingle';
   useEffect(() => {
-    if (enabled && state?.status === 'lobby' && count > lastCount.current) {
-      if (jingly) sounds.sleighBells();
-      else sounds.join();
-    }
+    if (enabled && state?.status === 'lobby' && count > lastCount.current) playSound(set, 'join');
     lastCount.current = count;
-  }, [count, state?.status, enabled, jingly]);
+  }, [count, state?.status, enabled, set]);
+
+  // Background music in the lobby, and again on the final podium once the finale has played
+  const status = state?.status;
+  useEffect(() => {
+    const m = set.music;
+    if (!enabled || !m) return stopMusic(300);
+    if (status === 'idle' || status === 'lobby') startMusic(m.src, m.volume);
+    else if (status === 'finished') startMusic(m.src, m.volume, 6000);
+    else stopMusic(1500);
+  }, [status, enabled, set]);
 }
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
@@ -458,7 +468,11 @@ export default function PresentPage() {
     const ok = await unlockAudio();
     setSoundOn(ok);
     // Play a confirmation right away, so the host hears whether sound reaches the speakers
-    if (ok) sounds.reveal();
+    if (ok) {
+      const set = getTheme(state?.quiz.theme).sound;
+      // Load the theme's files first (small, a fraction of a second); falls back to synth if they fail
+      preloadSounds(set).then(() => playSound(set, 'enabled'));
+    }
   }
 
   let view: React.ReactNode = null;

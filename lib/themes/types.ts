@@ -2,6 +2,8 @@
 // so selecting the Christmas quiz in /admin makes every screen Christmassy, no redeploy.
 // Themes are imported by client components: never put questions or answers here.
 
+import type { SoundSet } from '../sound';
+
 export type ThemeId = 'classic' | 'christmas';
 
 export interface ThemeCopy {
@@ -64,6 +66,6 @@ export interface Theme {
     colors: string[];
     emoji?: string[]; // extra confetti shapes drawn from text
   };
-  winnerSound: 'fanfare' | 'jingle';
+  sound: SoundSet;
   copy: ThemeCopy;
 }

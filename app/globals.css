@@ -10,7 +10,9 @@
 [data-theme='classic'] {
   --bg: 8 13 26;
   --bg-image: none;
-  --accent: 34 211 238; /* highlights, scores, labels */
+  --accent: 34 211 238; /* labels and highlights */
+  --score: 34 211 238; /* points */
+  --timer: 34 211 238; /* timer while plenty of time is left */
   --primary: 6 182 212; /* main buttons */
   --primary-hover: 34 211 238;
   --good: 34 211 238; /* "Correct!" */
@@ -35,7 +37,9 @@
     radial-gradient(ellipse 70% 45% at 50% 110%, rgba(31, 138, 76, 0.32), transparent 70%),
     radial-gradient(circle at 15% 40%, rgba(245, 197, 66, 0.06), transparent 35%),
     radial-gradient(circle at 85% 55%, rgba(245, 197, 66, 0.05), transparent 35%);
-  --accent: 245 197 66; /* gold */
+  --accent: 255 92 100; /* bright Christmas red, readable on the dark green */
+  --score: 245 197 66; /* gold */
+  --timer: 52 211 120; /* green, then gold (warn), then red (danger) */
   --primary: 200 32 50; /* Christmas red */
   --primary-hover: 222 52 70;
   --good: 134 239 172;

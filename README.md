@@ -74,6 +74,7 @@ A quiz's `theme` sets the look, feel and copy on every screen, so picking a them
 - Theme config (copy, option icons, confetti, effects, winner sound): `lib/themes/`
 - Colors and fonts: CSS variables per `[data-theme]` in `app/globals.css`, exposed to Tailwind as `bg-primary`, `text-accent`, `bg-opt-1` and so on
 - Ambient effects (snow, fairy lights) and the hero mark: `components/theme/`
+- Sound: each theme's `sound` maps big-screen events (join, question start, tick, time up, reveal, drum roll, winner, finale) to files in `public/sounds/<theme>/`, plus looping lobby music. Any event without a working file falls back to the synthesized sounds in `lib/sound.ts`. Sources and licenses: `public/sounds/christmas/CREDITS.md`
 
 To add a theme: add a file in `lib/themes/`, register it in `lib/themes/index.ts`, add its `[data-theme='...']` block in `app/globals.css`, and set `theme` on the quiz. Themes are imported by client components, so never put questions or answers in them.
 

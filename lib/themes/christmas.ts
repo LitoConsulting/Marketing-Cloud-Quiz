@@ -9,7 +9,23 @@ export const christmas: Theme = {
     colors: ['#d42a3a', '#f5c542', '#ffffff', '#1f8a4c', '#e8f1ff'],
     emoji: ['❄️', '⭐'],
   },
-  winnerSound: 'jingle',
+  // Files live in public/sounds/christmas/. Any missing file falls back to the synth sounds.
+  sound: {
+    synth: 'christmas',
+    files: {
+      enabled: '/sounds/christmas/reveal.mp3',
+      join: '/sounds/christmas/join.mp3',
+      questionStart: '/sounds/christmas/question.mp3',
+      tick: '/sounds/christmas/tick.mp3',
+      timeUp: '/sounds/christmas/time-up.mp3',
+      reveal: '/sounds/christmas/reveal.mp3',
+      halfway: '/sounds/christmas/drumroll.mp3',
+      podium: '/sounds/christmas/drumroll.mp3',
+      winner: ['/sounds/christmas/ho-ho-ho.mp3', '/sounds/christmas/fanfare.mp3'],
+      finale: '/sounds/christmas/fanfare.mp3',
+    },
+    music: { src: '/sounds/christmas/lobby.mp3', volume: 0.35 },
+  },
   copy: {
     joinHeading: 'Join the Christmas quiz',
     joinCta: 'Jingle all the way!',

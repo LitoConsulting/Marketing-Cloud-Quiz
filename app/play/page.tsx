@@ -22,7 +22,7 @@ function TopBar({ me }: { me: MyStatus }) {
     <div className="fixed top-0 inset-x-0 z-10 flex items-center justify-between px-4 py-3 text-sm backdrop-blur-md"
       style={{ background: 'rgb(var(--bg) / 0.7)' }}>
       <span className="text-white/60 font-semibold truncate max-w-[55%]">{me.name}</span>
-      <span className="text-accent font-bold">{formatPoints(me.totalScore)} pts</span>
+      <span className="text-score font-bold">{formatPoints(me.totalScore)} pts</span>
     </div>
   );
 }
@@ -70,7 +70,7 @@ function QuestionView({
   const question = state.question!;
   const durationS = state.quiz.questionDurationMs / 1000;
   const progress = Math.min(1, timeLeft / durationS);
-  const color = progress > 0.5 ? 'rgb(var(--accent))' : progress > 0.25 ? 'rgb(var(--warn))' : 'rgb(var(--danger))';
+  const color = progress > 0.5 ? 'rgb(var(--timer))' : progress > 0.25 ? 'rgb(var(--warn))' : 'rgb(var(--danger))';
   const theme = getTheme(state.quiz.theme);
   const timeUp = timeLeft <= 0;
   const locked = Boolean(selected) || timeUp;
@@ -172,7 +172,7 @@ function HalfwayView({ state, me }: { state: GameStateResponse; me: MyStatus }) 
       <p className="text-white/40 text-sm mb-6">{left} question{left !== 1 ? 's' : ''} to go</p>
       <div className="glass rounded-2xl px-8 py-5">
         <RankLine me={me} />
-        <p className="text-accent text-2xl font-bold mt-2">{formatPoints(me.totalScore)} pts</p>
+        <p className="text-score text-2xl font-bold mt-2">{formatPoints(me.totalScore)} pts</p>
       </div>
     </Screen>
   );
@@ -185,7 +185,7 @@ function PodiumWaitView({ me }: { me: MyStatus }) {
       <Screen>
         <div className="text-8xl mb-6">{medal}</div>
         <h2 className="text-white text-3xl font-black mb-2">You&apos;re on the podium!</h2>
-        <p className="text-accent text-xl font-bold">{ordinal(me.rank)} place · {formatPoints(me.totalScore)} pts</p>
+        <p className="text-score text-xl font-bold">{ordinal(me.rank)} place · {formatPoints(me.totalScore)} pts</p>
       </Screen>
     );
   }
@@ -197,7 +197,7 @@ function PodiumWaitView({ me }: { me: MyStatus }) {
         <p className="text-white/70 text-lg">
           You finished <span className="text-white font-black">{ordinal(me.rank)}</span> of {me.playerCount}
         </p>
-        <p className="text-accent text-xl font-bold mt-2">{formatPoints(me.totalScore)} pts</p>
+        <p className="text-score text-xl font-bold mt-2">{formatPoints(me.totalScore)} pts</p>
         <p className="text-white/30 text-sm mt-8">Now watch the big screen for the podium!</p>
       </Screen>
     );
@@ -222,7 +222,7 @@ function FinishedView({ me, copy }: { me: MyStatus; copy: ThemeCopy }) {
           You finished <span className="text-white font-black">{ordinal(me.rank)}</span> of {me.playerCount}
         </p>
       )}
-      <p className="text-accent text-2xl font-bold mt-2">{formatPoints(me.totalScore)} pts</p>
+      <p className="text-score text-2xl font-bold mt-2">{formatPoints(me.totalScore)} pts</p>
     </Screen>
   );
 }

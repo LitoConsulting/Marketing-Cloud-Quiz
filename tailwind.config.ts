@@ -14,6 +14,7 @@ const config: Config = {
       colors: {
         bg: token('bg'),
         accent: token('accent'),
+        score: token('score'),
         primary: token('primary'),
         'primary-hover': token('primary-hover'),
         good: token('good'),
